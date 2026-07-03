@@ -25,18 +25,16 @@ blog-app/
 │   │   ├── SearchBar.tsx
 │   │   └── ThemeToggle.tsx
 │   ├── posts/
-│   │   ├── [id]/page.tsx       
-│   │   └── create/page.tsx     
-│   ├── globals.css             
-│   ├── layout.tsx              
-│   ├── page.tsx                
-│   └── providers.tsx           
-├── public/                    
-├── .gitignore
+│   │   ├── [id]/page.tsx       # Dynamic post detail
+│   │   └── create/page.tsx     # Create new post
+│   ├── globals.css
+│   ├── layout.tsx
+│   ├── page.tsx
+│   └── providers.tsx
+├── public/
 ├── package.json
 ├── tailwind.config.js
-├── tsconfig.json
-└── ...
+└── tsconfig.json
 
 
 ---
