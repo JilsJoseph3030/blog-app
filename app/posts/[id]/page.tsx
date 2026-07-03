@@ -1,15 +1,46 @@
-'use client';
-
-import { useParams, useRouter } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { QueryClient, dehydrate, HydrationBoundary } from '@tanstack/react-query';
+import PostDetail from '../../components/PostDetail';
 import axios from 'axios';
+import { Metadata } from 'next';
 
-export default function PostPage() {
-  const params = useParams();
-  const router = useRouter();
-  const id = params?.id as string;
+type Props = {
+  params: Promise<{ id: string }>;
+};
 
-  const { data: post, isLoading } = useQuery({
+// Dynamic SEO metadata generation on the server
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  try {
+    const { data: post } = await axios.get(
+      `https://6a47721eabfcbaade11870a5.mockapi.io/posts/${id}`
+    );
+    return {
+      title: `${post.title} — Oronium Blog`,
+      description: post.excerpt || post.content?.slice(0, 160) || 'Blog article details.',
+      openGraph: {
+        title: post.title,
+        description: post.excerpt || post.content?.slice(0, 160) || 'Blog article details.',
+        images: [{ url: post.image }],
+        type: 'article',
+        publishedTime: typeof post.createdAt === 'number' ? new Date(post.createdAt * 1000).toISOString() : post.createdAt,
+        authors: [post.author || 'Anonymous'],
+      },
+    };
+  } catch (error) {
+    console.error('Error generating metadata:', error);
+    return {
+      title: 'Article Not Found — Oronium Blog',
+      description: 'The requested blog article could not be found.',
+    };
+  }
+}
+
+export default async function PostPage({ params }: Props) {
+  const { id } = await params;
+  const queryClient = new QueryClient();
+
+  // Prefetch current post details on the server
+  await queryClient.prefetchQuery({
     queryKey: ['post', id],
     queryFn: async () => {
       const { data } = await axios.get(
@@ -17,29 +48,21 @@ export default function PostPage() {
       );
       return data;
     },
-    enabled: !!id,
   });
 
-  if (isLoading) return <p className="text-center mt-10">Loading post...</p>;
-  if (!post) return <p className="text-center mt-10">Post not found.</p>;
+  // Prefetch posts list (used on client to display related posts)
+  await queryClient.prefetchQuery({
+    queryKey: ['posts'],
+    queryFn: async () => {
+      const { data } = await axios.get('https://6a47721eabfcbaade11870a5.mockapi.io/posts');
+      return data;
+    },
+  });
 
   return (
-    <article className="prose lg:prose-xl mx-auto p-6">
-      <img
-        src={post.image}
-        alt={post.title}
-        className="w-full h-72 object-cover rounded-lg mb-6 shadow-md"
-      />
-      <h1 className="text-4xl font-bold mb-4">{post.title}</h1>
-      <p className="text-gray-700 dark:text-gray-300">{post.content}</p>
-
-      {/* Back Button */}
-      <button
-        onClick={() => router.push('/')}
-        className="mt-6 px-4 py-2 bg-gray-700 text-white rounded hover:bg-gray-900"
-      >
-        ← Back to Home
-      </button>
-    </article>
+    <HydrationBoundary state={dehydrate(queryClient)}>
+      <PostDetail id={id} />
+    </HydrationBoundary>
   );
 }
+
