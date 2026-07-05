@@ -16,25 +16,8 @@ This project demonstrates server-side rendering (SSR), dynamic routing, and clea
 ---
 
 ## 📂 Project Structure
-blog-app/
-├── app/
-│   ├── components/
-│   │   ├── CategoryTabs.tsx
-│   │   ├── Navbar.tsx
-│   │   ├── PostDetail.tsx
-│   │   ├── SearchBar.tsx
-│   │   └── ThemeToggle.tsx
-│   ├── posts/
-│   │   ├── [id]/page.tsx       # Dynamic post detail
-│   │   └── create/page.tsx     # Create new post
-│   ├── globals.css
-│   ├── layout.tsx
-│   ├── page.tsx
-│   └── providers.tsx
-├── public/
-├── package.json
-├── tailwind.config.js
-└── tsconfig.json
+<img width="464" height="613" alt="Screenshot 2026-07-03 165636" src="https://github.com/user-attachments/assets/8d5877a6-7ee4-479d-879d-3bc89a772731" />
+
 
 
 ---
